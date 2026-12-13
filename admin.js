@@ -1,38 +1,159 @@
-// ADMIN PANEL - COMPLETE - RED TEAM - No Demo
-let currentAdmin = null;
-let siteSettings = {};
-let allBooksAdmin = [
-  { id: "nmap", name: "Nmap", priceBDT: 1000, priceUSD: 20 },
-  { id: "burp", name: "Burp Suite", priceBDT: 5000, priceUSD: 100 },
-  { id: "wireshark", name: "Wireshark", priceBDT: 2000, priceUSD: 50 },
-  { id: "sqlmap", name: "SQLMap", priceBDT: 2000, priceUSD: 50 },
-  { id: "hydra", name: "Hydra", priceBDT: 2000, priceUSD: 50 },
-  { id: "kali", name: "Kali Linux", priceBDT: 5000, priceUSD: 100 },
-];
+// Admin - JS SignalCraft - FINAL - ID Link diye Unlock
+// Admin: jszakir21@gmail.com - Sudhu tumi e parba
+
+let adminUser = null;
+const ADMIN_EMAIL = 'jszakir21@gmail.com';
+
 auth.onAuthStateChanged(async (user) => {
-  if(!user){ document.getElementById('adminLoginBox').style.display = 'block'; document.getElementById('adminMain').style.display = 'none'; return; }
-  let doc = await db.collection('users').doc(user.uid).get();
-  if(!doc.exists || doc.data().role !== 'admin'){ document.getElementById('adminLoginBox').style.display = 'block'; document.getElementById('adminMain').style.display = 'none'; document.getElementById('adminLoginResult').innerText = 'Tumi Admin na.'; await db.collection('securityLogs').add({ type: 'admin_access_denied', email: user.email, uid: user.uid, time: new Date().toISOString() }); return; }
-  currentAdmin = user; document.getElementById('adminEmail').innerText = 'Admin: ' + user.email; document.getElementById('adminLoginBox').style.display = 'none'; document.getElementById('adminMain').style.display = 'block'; await loadAdminAll();
+  adminUser = user;
+  if(!user){ document.getElementById('adminInfo').innerText = 'Login koro nai. Login koro.'; window.location.href = 'index.html'; return; }
+  if(user.email !== ADMIN_EMAIL){
+    document.getElementById('adminInfo').innerText = 'Tumi Admin na. Sudhu ' + ADMIN_EMAIL + ' Admin.';
+    alert('Tumi Admin na. Sudhu jszakir21@gmail.com Admin.');
+    window.location.href = 'index.html'; return;
+  }
+  document.getElementById('adminInfo').innerText = 'Admin Login: ' + user.email + ' - Welcome Ostaad';
+  loadSettings();
+  loadPayments();
+  loadUsers();
 });
-async function adminLogin(){ let email = document.getElementById('adminLoginEmail').value.trim(); let pass = document.getElementById('adminLoginPass').value; try{ await auth.signInWithEmailAndPassword(email, pass); }catch(e){ document.getElementById('adminLoginResult').innerText = e.message; } }
-async function adminLogout(){ await auth.signOut(); location.reload(); }
-function goHome(){ window.location.href = 'index.html'; }
-function showAdminTab(tab){ ['payments','paymentSettings','books','users','security'].forEach(t => { document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none'; }); if(tab==='payments') loadPayments(); if(tab==='books') loadBooksAdmin(); if(tab==='users') loadUsers(); if(tab==='security') loadLogs(); }
-async function loadAdminAll(){ await loadSettingsAdmin(); await loadDashboard(); await loadPayments(); await loadBooksAdmin(); await loadUsers(); await loadLogs(); fillPaymentSettingsForm(); }
-async function loadSettingsAdmin(){ let doc = await db.collection('settings').doc('site').get(); if(doc.exists) siteSettings = doc.data(); else siteSettings = { bkashEnabled: true, bkashNumber: "01984553435", nagadEnabled: true, nagadNumber: "01918196139", bankEnabled: false, bankWho: "both", bankCountry: "Bangladesh", bankCurrency: "BDT + USD" }; }
-async function loadDashboard(){ let usersSnap = await db.collection('users').get(); let pendingSnap = await db.collection('paymentRequests').where('status','==','pending').get(); let approvedSnap = await db.collection('paymentRequests').where('status','==','approved').get(); let banned = 0; usersSnap.forEach(d => { if(d.data().role==='banned') banned++; }); document.getElementById('statUsers').innerText = usersSnap.size; document.getElementById('statPending').innerText = pendingSnap.size; document.getElementById('statApproved').innerText = approvedSnap.size; document.getElementById('statBanned').innerText = banned; document.getElementById('statBank').innerText = siteSettings.bankEnabled ? '🟢 ON' : '🔴 OFF'; document.getElementById('statBkash').innerText = siteSettings.bkashEnabled ? 'ON' : 'OFF'; document.getElementById('statNagad').innerText = siteSettings.nagadEnabled ? 'ON' : 'OFF'; }
-function fillPaymentSettingsForm(){ document.getElementById('setBkashEnabled').value = String(siteSettings.bkashEnabled ?? true); document.getElementById('setBkashName').value = siteSettings.bkashName || ''; document.getElementById('setBkashNumber').value = siteSettings.bkashNumber || '01984553435'; document.getElementById('setNagadEnabled').value = String(siteSettings.nagadEnabled ?? true); document.getElementById('setNagadName').value = siteSettings.nagadName || ''; document.getElementById('setNagadNumber').value = siteSettings.nagadNumber || '01918196139'; document.getElementById('setBankEnabled').value = String(siteSettings.bankEnabled ?? false); document.getElementById('setBankWho').value = siteSettings.bankWho || 'both'; document.getElementById('setBankName').value = siteSettings.bankName || ''; document.getElementById('setBankAccName').value = siteSettings.bankAccountName || ''; document.getElementById('setBankAccNum').value = siteSettings.bankAccount || ''; document.getElementById('setBankBranch').value = siteSettings.bankBranch || ''; document.getElementById('setBankBranchAddr').value = siteSettings.bankBranchAddress || ''; document.getElementById('setSwift').value = siteSettings.swiftCode || ''; document.getElementById('setIban').value = siteSettings.iban || ''; document.getElementById('setRouting').value = siteSettings.routingNumber || ''; document.getElementById('setBankCountry').value = siteSettings.bankCountry || 'Bangladesh'; document.getElementById('setBankCurrency').value = siteSettings.bankCurrency || 'BDT + USD'; document.getElementById('setBankNote').value = siteSettings.bankNote || ''; document.getElementById('previewBank').innerText = siteSettings.bankEnabled ? `Bank: ${siteSettings.bankName} | Name: ${siteSettings.bankAccountName} | Branch: ${siteSettings.bankBranch} | SWIFT: ${siteSettings.swiftCode} | Account: ****${(siteSettings.bankAccount||'').slice(-4)}` : 'Bank OFF ache.'; }
-async function saveAllPaymentSettings(){ let newSettings = { bkashEnabled: document.getElementById('setBkashEnabled').value === 'true', bkashName: document.getElementById('setBkashName').value.trim(), bkashNumber: document.getElementById('setBkashNumber').value.trim(), nagadEnabled: document.getElementById('setNagadEnabled').value === 'true', nagadName: document.getElementById('setNagadName').value.trim(), nagadNumber: document.getElementById('setNagadNumber').value.trim(), bankEnabled: document.getElementById('setBankEnabled').value === 'true', bankWho: document.getElementById('setBankWho').value, bankName: document.getElementById('setBankName').value.trim(), bankAccountName: document.getElementById('setBankAccName').value.trim(), bankAccount: document.getElementById('setBankAccNum').value.trim(), bankBranch: document.getElementById('setBankBranch').value.trim(), bankBranchAddress: document.getElementById('setBankBranchAddr').value.trim(), swiftCode: document.getElementById('setSwift').value.trim(), iban: document.getElementById('setIban').value.trim(), routingNumber: document.getElementById('setRouting').value.trim(), bankCountry: document.getElementById('setBankCountry').value, bankCurrency: document.getElementById('setBankCurrency').value, bankNote: document.getElementById('setBankNote').value.trim(), }; if(newSettings.bankEnabled && (!newSettings.bankName || !newSettings.bankAccount || !newSettings.swiftCode)){ alert('Bank ON korte - Bank Name, Account Number, SWIFT - 3 tai lagbe.'); return; } siteSettings = { ...siteSettings, ...newSettings }; await db.collection('settings').doc('site').set(siteSettings); document.getElementById('saveResult').innerText = 'SOB SAVE Hoe Geche.'; await loadDashboard(); fillPaymentSettingsForm(); }
-async function saveBankAndOnQuick(){ document.getElementById('setBankEnabled').value = 'true'; await saveAllPaymentSettings(); }
-async function turnBankOffQuick(){ siteSettings.bankEnabled = false; await db.collection('settings').doc('site').set(siteSettings); alert('Bank OFF.'); await loadDashboard(); fillPaymentSettingsForm(); }
-async function loadPayments(){ let filter = document.getElementById('filterPayment')?.value || 'pending'; let q = db.collection('paymentRequests'); if(filter !== 'all') q = q.where('status','==',filter); let snap = await q.get(); let html = ''; snap.forEach(doc => { let r = doc.data(); html += `<div style="border:1px solid #ffaa00;padding:10px;border-radius:10px;margin:8px 0"><p><b>Book:</b> ${r.book} | <b>User:</b> ${r.userEmail} | <b>Method:</b> ${r.method} | <b>Trx:</b> ${r.trx} | <b>Sender:</b> ${r.number} | <b>Price:</b> ${r.price} | <b>Status:</b> ${r.status}</p>${r.status==='pending' ? `<button onclick="approvePayment('${doc.id}','${r.userId}','${r.bookId}','${r.book}')">✅ Approve</button> <button class="danger" onclick="rejectPayment('${doc.id}')">❌ Reject</button> <button class="danger" onclick="banUser('${r.userId}')">🚫 Ban</button>` : ''}</div>`; }); document.getElementById('paymentList').innerHTML = html || 'Kono payment nai.'; }
-async function approvePayment(docId, userId, bookId, bookName){ await db.collection('paymentRequests').doc(docId).update({ status: 'approved' }); let userDoc = await db.collection('users').doc(userId).get(); let bought = userDoc.data().boughtBooks || []; if(!bought.includes(bookId)) bought.push(bookId); await db.collection('users').doc(userId).update({ boughtBooks: bought }); alert('Approved - ' + bookName); await loadPayments(); await loadDashboard(); }
-async function rejectPayment(docId){ await db.collection('paymentRequests').doc(docId).update({ status: 'rejected' }); alert('Rejected.'); await loadPayments(); }
-function loadBooksAdmin(){ document.getElementById('bookList').innerHTML = allBooksAdmin.map(b => `<div style="border:1px solid #333;padding:10px;border-radius:10px;margin:5px 0"><p><b>${b.name}</b> - ${b.priceBDT} Taka / $${b.priceUSD} Dollar</p></div>`).join(''); }
-async function loadUsers(){ let q = document.getElementById('searchUser')?.value.trim().toLowerCase() || ''; let snap = await db.collection('users').get(); let html = ''; snap.forEach(d => { let u = d.data(); if(q && !(u.email||'').toLowerCase().includes(q)) return; html += `<div style="border:1px solid #333;padding:10px;border-radius:10px;margin:5px 0"><p>${u.email} - ${u.name||''} - Role: ${u.role} - Bought: ${(u.boughtBooks||[]).length} ta</p><button onclick="makeAdmin('${d.id}')">Make Admin</button> <button onclick="makeUser('${d.id}')">Make User</button> <button class="danger" onclick="banUser('${d.id}')">Ban</button></div>`; }); document.getElementById('userList').innerHTML = html || 'Kono user nai.'; }
-async function makeAdmin(uid){ if(confirm('Admin banaba?')){ await db.collection('users').doc(uid).update({ role: 'admin' }); await loadUsers(); } }
-async function makeUser(uid){ await db.collection('users').doc(uid).update({ role: 'user' }); await loadUsers(); }
-async function banUser(uid){ if(!confirm('Ban korba?')) return; await db.collection('users').doc(uid).update({ role: 'banned', boughtBooks: [] }); await db.collection('securityLogs').add({ type: 'user_banned', targetUid: uid, by: currentAdmin.email, time: new Date().toISOString() }); alert('Banned.'); await loadUsers(); await loadPayments(); }
-async function loadLogs(){ let snap = await db.collection('securityLogs').orderBy('time','desc').limit(20).get(); let html = ''; snap.forEach(d => { let l = d.data(); html += `<p>${l.time} - ${l.type} - ${l.email||''}</p>`; }); document.getElementById('logList').innerHTML = html || 'Kono log nai.'; }
-async function emergencyLock(){ if(!confirm('Sotti sob bondho korba?')) return; siteSettings.bankEnabled = false; siteSettings.bkashEnabled = false; siteSettings.nagadEnabled = false; await db.collection('settings').doc('site').set(siteSettings); await db.collection('securityLogs').add({ type: 'emergency_lock', email: currentAdmin.email, time: new Date().toISOString() }); alert('EMERGENCY LOCK - Sob OFF.'); await loadAdminAll(); }
+
+async function doAdminLogout(){ await auth.signOut(); window.location.href = 'index.html'; }
+
+// ===== SETTINGS - Bank / bKash / Nagad =====
+async function loadSettings(){
+  let doc = await db.collection('settings').doc('site').get();
+  if(!doc.exists) return;
+  let s = doc.data();
+  document.getElementById('bkashOn').checked = s.bkashEnabled !== false;
+  document.getElementById('bkashNum').value = s.bkashNumber || '';
+  document.getElementById('nagadOn').checked = s.nagadEnabled !== false;
+  document.getElementById('nagadNum').value = s.nagadNumber || '';
+  document.getElementById('bankOn').checked = s.bankEnabled === true;
+  document.getElementById('bankName').value = s.bankName || '';
+  document.getElementById('bankAccName').value = s.bankAccountName || '';
+  document.getElementById('bankAcc').value = s.bankAccount || '';
+  document.getElementById('bankBranch').value = s.bankBranch || '';
+  document.getElementById('swift').value = s.swiftCode || '';
+}
+async function saveSettings(){
+  let data = {
+    bkashEnabled: document.getElementById('bkashOn').checked,
+    bkashNumber: document.getElementById('bkashNum').value.trim(),
+    nagadEnabled: document.getElementById('nagadOn').checked,
+    nagadNumber: document.getElementById('nagadNum').value.trim(),
+    bankEnabled: document.getElementById('bankOn').checked,
+    bankName: document.getElementById('bankName').value.trim(),
+    bankAccountName: document.getElementById('bankAccName').value.trim(),
+    bankAccount: document.getElementById('bankAcc').value.trim(),
+    bankBranch: document.getElementById('bankBranch').value.trim(),
+    swiftCode: document.getElementById('swift').value.trim(),
+  };
+  await db.collection('settings').doc('site').set(data, { merge: true });
+  document.getElementById('settingResult').innerText = 'Save Hoe Geche - Bank / bKash / Nagad Update.';
+}
+
+// ===== PAYMENT REQUESTS - ID + LINK ASBE - LINK E CLICK KORE UNLOCK =====
+async function loadPayments(){
+  let snap = await db.collection('paymentRequests').orderBy('time','desc').limit(50).get();
+  let el = document.getElementById('paymentList');
+  if(snap.empty){ el.innerHTML = '<p>Kono Request Nai - Keu ekhono kine nai.</p>'; return; }
+  el.innerHTML = '';
+  snap.forEach(doc => {
+    let d = doc.data();
+    let div = document.createElement('div');
+    div.className = 'payItem';
+    div.style.border = '1px solid #333';
+    div.style.padding = '10px';
+    div.style.margin = '10px 0';
+    // USER ID LINK - Eitai tumi chaichila Ostaad
+    // Click korle tar account khulbe, tarpor Unlock korba
+    div.innerHTML = `
+      <p><b>📚 Book:</b> ${d.book} - ID: ${d.bookId}</p>
+      <p><b>💰 Price:</b> ${d.price} - Method: ${d.method} - Type: ${d.type}</p>
+      <p><b>🔢 Trx / Ref:</b> ${d.trx} | <b>Sender:</b> ${d.number}</p>
+      <p><b>👤 User Gmail:</b> ${d.userEmail}</p>
+      <p><b>🆔 User ID:</b> <span style="color:#00ff88">${d.userId}</span></p>
+      <p><b>🔗 User Link:</b> <a href="#" onclick="openUser('${d.userId}','${d.userEmail}'); return false;" style="color:#00ccff">Click - Tar Account Khulo - ${d.userId}</a></p>
+      <p><b>Status:</b> ${d.status} | <b>Time:</b> ${d.time}</p>
+      ${d.status==='pending' ? `
+        <button onclick="approveAndUnlock('${doc.id}','${d.userId}','${d.bookId}','${d.book}')">✅ Approve + Unlock - Tar Account Theke Boi Khulo</button>
+        <button onclick="rejectPayment('${doc.id}')" style="background:#ff3333">❌ Reject</button>
+      ` : `<p style="color:${d.status==='approved'?'#00ff88':'#ff3333'}">Status: ${d.status}</p>`}
+    `;
+    el.appendChild(div);
+  });
+}
+
+// User Link e click korle - tar account dekhabe
+async function openUser(userId, email){
+  let doc = await db.collection('users').doc(userId).get();
+  if(!doc.exists){ alert('User Pai Nai - ID: ' + userId); return; }
+  let u = doc.data();
+  let bought = u.boughtBooks || [];
+  alert(`User Account Khulche:\n\nName: ${u.name}\nGmail: ${u.email}\nUser ID: ${userId}\n\nKena Book: ${bought.length} ta\nKena Book List: ${bought.join(', ') || 'Kichu kine nai'}\n\nEkhon Approve Button e click korle tar account e book Unlock hobe.`);
+  // User list e oi user ke highlight kore dekhabe
+  document.getElementById('searchUser').value = email;
+  loadUsers();
+}
+
+// ===== APPROVE + UNLOCK - Tar Account Theke Boi Unlock =====
+async function approveAndUnlock(reqId, userId, bookId, bookName){
+  if(!confirm(bookName + ' Book - User ID: ' + userId + ' - Tar Account Theke Unlock Korbo?')) return;
+  // 1. Tar account e book jog koro
+  let userRef = db.collection('users').doc(userId);
+  let userDoc = await userRef.get();
+  let bought = userDoc.exists ? (userDoc.data().boughtBooks || []) : [];
+  if(!bought.includes(bookId)) bought.push(bookId);
+  await userRef.set({ boughtBooks: bought }, { merge: true });
+  // 2. Payment ke approved koro
+  await db.collection('paymentRequests').doc(reqId).update({ status: 'approved', approvedBy: ADMIN_EMAIL, approvedAt: new Date().toISOString() });
+  alert('Hoe Geche Ostaad! ' + bookName + ' - User ID: ' + userId + ' - Tar Account Theke Unlock Hoe Geche. Ekhon se Hack Tools Store theke Download korte parbe.');
+  loadPayments();
+  loadUsers();
+}
+
+async function rejectPayment(reqId){
+  if(!confirm('Reject Korbo?')) return;
+  await db.collection('paymentRequests').doc(reqId).update({ status: 'rejected' });
+  loadPayments();
+}
+
+// ===== USERS - Search kore Unlock =====
+async function loadUsers(){
+  let q = (document.getElementById('searchUser')?.value || '').toLowerCase();
+  let snap = await db.collection('users').limit(50).get();
+  let el = document.getElementById('userList');
+  el.innerHTML = '';
+  snap.forEach(doc => {
+    let u = doc.data();
+    if(q && !u.email.toLowerCase().includes(q) && !(u.name||'').toLowerCase().includes(q) && !doc.id.toLowerCase().includes(q)) return;
+    let bought = u.boughtBooks || [];
+    let div = document.createElement('div');
+    div.style.border = '1px solid #333';
+    div.style.padding = '10px';
+    div.style.margin = '10px 0';
+    div.innerHTML = `
+      <p><b>Name:</b> ${u.name} | <b>Gmail:</b> ${u.email}</p>
+      <p><b>🆔 ID:</b> ${doc.id}</p>
+      <p><b>🔗 Link:</b> <a href="#" onclick="openUser('${doc.id}','${u.email}'); return false;" style="color:#00ccff">Click - Account Khulo</a></p>
+      <p><b>Kena Book:</b> ${bought.length} ta - ${bought.join(', ') || 'Kichu kine nai'}</p>
+      <input id="manualBook-${doc.id}" placeholder="Book ID - jemon: nmap, burp">
+      <button onclick="manualUnlock('${doc.id}')">🔓 Manual Unlock - Ei Book Khulo</button>
+    `;
+    el.appendChild(div);
+  });
+}
+
+// Jodi keu taka diyeo Request na pathay, tumi hate Unlock korte parba
+async function manualUnlock(userId){
+  let bookId = document.getElementById('manualBook-' + userId).value.trim();
+  if(!bookId){ alert('Book ID Dao - jemon: nmap'); return; }
+  let ref = db.collection('users').doc(userId);
+  let doc = await ref.get();
+  let bought = doc.exists ? (doc.data().boughtBooks || []) : [];
+  if(!bought.includes(bookId)) bought.push(bookId);
+  await ref.set({ boughtBooks: bought }, { merge: true });
+  alert('Manual Unlock Hoe Geche - User: ' + userId + ' - Book: ' + bookId);
+  loadUsers();
+}
