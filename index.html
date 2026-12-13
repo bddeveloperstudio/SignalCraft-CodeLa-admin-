@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,89 +7,48 @@
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-<div class="bg-glow"></div>
-
-<header class="topbar">
-  <div class="logo">🛡️ <span>JS SignalCraft</span> <small>ADMIN</small></div>
-  <div class="top-right"><span class="dot"></span> Founder Online</div>
+<header>
+  <h1>🛡️ JS SignalCraft - ADMIN PANEL</h1>
+  <p id="adminEmail">Loading...</p>
+  <button onclick="goHome()">🏠 Website e Jao</button>
+  <button class="danger" onclick="adminLogout()">Logout</button>
 </header>
-
-<div id="loginCard" class="login-card">
-  <div class="shield">🛡️</div>
-  <h2>Welcome Back, Boss</h2>
-  <p>Only <b>jszakir21@gmail.com</b> can enter</p>
-  <input id="adminGmail" placeholder="আপনার Gmail লিখুন - jszakir21@gmail.com">
-  <button id="adminLogin" class="btn-main">🔐 Admin Login</button>
-  <p id="adminMsg"></p>
-  <p class="hint">পাসওয়ার্ড টাইপ করবেন না। Google দিয়ে চিনবে।</p>
+<div id="adminLoginBox" style="display:none">
+  <div class="card"><h2>🔐 Admin Login</h2><input id="adminLoginEmail" placeholder="Admin Gmail"><input id="adminLoginPass" type="password" placeholder="Admin Password"><button onclick="adminLogin()">Login</button><p id="adminLoginResult"></p></div>
 </div>
-
-<main id="adminMain" style="display:none">
-<div class="welcome">
-  <h2>Welcome Boss, Zakir Hussain 👑</h2>
-  <p>সবকিছু আপনার কন্ট্রোলে আছে ওস্তাদ।</p>
-  <div class="quick">
-    <button onclick="showTab('dash')">📊 Dashboard</button>
-    <button onclick="showTab('students')">👨‍🎓 Students</button>
-    <button onclick="showTab('classes')">📚 Classes</button>
-    <button onclick="showTab('missions')">🎯 Missions</button>
-    <button onclick="showTab('money')">💰 AdSense</button>
-    <button onclick="showTab('extra')">⚙️ Extra Settings</button>
+<div id="adminMain" style="display:none">
+  <div class="card"><h2>📊 Dashboard</h2><div class="stats"><div class="stat"><h3 id="statUsers">0</h3><p>Total Users</p></div><div class="stat"><h3 id="statPending">0</h3><p>Pending</p></div><div class="stat"><h3 id="statApproved">0</h3><p>Approved</p></div><div class="stat"><h3 id="statBanned">0</h3><p>Banned</p></div></div><p>Bank: <span id="statBank">OFF</span> | bKash: <span id="statBkash">ON</span> | Nagad: <span id="statNagad">ON</span></p></div>
+  <div class="tabs"><button onclick="showAdminTab('payments')">💰 Payments</button><button onclick="showAdminTab('paymentSettings')">🏦 Payment Settings</button><button onclick="showAdminTab('books')">📚 Books</button><button onclick="showAdminTab('users')">👥 Users</button><button onclick="showAdminTab('security')">🚨 Security</button></div>
+  <div id="tab-payments" class="card"><h2>💰 Payment Requests</h2><select id="filterPayment"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All</option></select><button onclick="loadPayments()">Reload</button><div id="paymentList"></div></div>
+  <div id="tab-paymentSettings" class="card" style="display:none">
+    <h2>🏦 Payment Settings - Sob Ekhane</h2>
+    <div class="subCard" style="border-color:#e2136e"><h3>📱 bKash</h3><label>bKash ON / OFF</label><select id="setBkashEnabled"><option value="true">ON</option><option value="false">OFF</option></select><label>bKash Account Name</label><input id="setBkashName" placeholder="ZAKIR HUSSAIN"><label>bKash Number</label><input id="setBkashNumber" placeholder="01XXXXXXXXX"></div>
+    <div class="subCard" style="border-color:#f6921e"><h3>📱 Nagad</h3><label>Nagad ON / OFF</label><select id="setNagadEnabled"><option value="true">ON</option><option value="false">OFF</option></select><label>Nagad Account Name</label><input id="setNagadName" placeholder="ZAKIR HUSSAIN"><label>Nagad Number</label><input id="setNagadNumber" placeholder="01XXXXXXXXX"></div>
+    <div class="subCard" style="border-color:#00ccff"><h3>🏦 Bank - BD + Bideshi</h3><label>Bank ON / OFF</label><select id="setBankEnabled"><option value="false">🔴 OFF</option><option value="true">🟢 ON</option></select><label>Ke ke parbe?</label><select id="setBankWho"><option value="both">BD + Bideshi</option><option value="foreign">Sudhu Bideshi</option><option value="bd">Sudhu BD</option></select><label>Bank Name *</label><input id="setBankName" placeholder="Islami Bank Bangladesh PLC"><label>Account Holder Name *</label><input id="setBankAccName" placeholder="ZAKIR HUSSAIN"><label>Account Number *</label><input id="setBankAccNum" placeholder="Bank Account Number"><label>Branch Name *</label><input id="setBankBranch" placeholder="Rangpur Branch"><label>Branch Address</label><input id="setBankBranchAddr" placeholder="Rangpur, Bangladesh"><label>SWIFT / BIC *</label><input id="setSwift" placeholder="IBBLBDDH"><label>IBAN</label><input id="setIban" placeholder="IBAN"><label>Routing Number</label><input id="setRouting" placeholder="Routing"><label>Bank Country</label><select id="setBankCountry"><option value="Bangladesh">Bangladesh</option><option value="Other">Other</option></select><label>Currency</label><select id="setBankCurrency"><option value="BDT + USD">BDT + USD</option><option value="BDT">BDT</option><option value="USD">USD</option></select><label>Note</label><input id="setBankNote" placeholder="Book er nam + Gmail likhe pathao"></div>
+    <button onclick="saveAllPaymentSettings()">💾 SOB SAVE KORO</button><button onclick="saveBankAndOnQuick()">🟢 Bank Save + ON</button><button class="danger" onclick="turnBankOffQuick()">🔴 Bank OFF</button><p id="saveResult"></p><div class="subCard"><h4>👀 Student ra ki dekhbe?</h4><p id="previewBank">Bank OFF ache.</p></div>
   </div>
+  <div id="tab-books" class="card" style="display:none"><h2>📚 Books</h2><div id="bookList"></div></div>
+  <div id="tab-users" class="card" style="display:none"><h2>👥 Users</h2><input id="searchUser" placeholder="Search Gmail..." oninput="loadUsers()"><div id="userList"></div></div>
+  <div id="tab-security" class="card" style="display:none"><h2>🚨 Security Logs</h2><div id="logList"></div><button class="danger" onclick="emergencyLock()">🚨 EMERGENCY LOCK</button></div>
 </div>
-
-<!-- Dashboard -->
-<div id="tab-dash" class="tab">
-  <div class="stats">
-    <div class="stat"><span>👨‍🎓</span><h3 id="totalStudent">0</h3><p>মোট ছাত্র</p></div>
-    <div class="stat green"><span>🟢</span><h3 id="online">0</h3><p>অনলাইন</p></div>
-    <div class="stat orange"><span>🆘</span><h3 id="helpCount">0</h3><p>সাহায্য চাইছে</p></div>
-    <div class="stat gold"><span>💰</span><h3 id="income">0 ৳</h3><p>মোট ইনকাম</p></div>
-  </div>
-  <div class="card"><h3>📢 Notice</h3><input id="noticeText" placeholder="Notice লিখুন - যেমন: আজকে ক্লাস বন্ধ"><button onclick="sendNotice()">Notice পাঠাও</button></div>
-  <div class="card"><h3>🚨 নিরাপত্তা - হ্যাক চেষ্টা</h3><div id="securityList">এখনো কোনো হ্যাক চেষ্টা নাই। সব ঠিক আছে ✅</div><button onclick="backupData()">📦 Backup নাও</button><button onclick="exportData()">📥 সব ডাটা Download করো</button></div>
-</div>
-
-<!-- Students -->
-<div id="tab-students" class="tab" style="display:none">
-  <div class="card"><h3>👨‍🎓 ছাত্রদের কন্ট্রোল</h3><input id="searchStudent" placeholder="ছাত্র খুঁজুন - কোড নাম দিয়ে" oninput="searchStudent()"><div id="studentList"></div><input id="blockName" placeholder="কার কোড নাম?"><button onclick="blockStudent()">🚫 Block</button><button onclick="makeMaster()">⭐ Master বানাও</button><button onclick="unblockStudent()">✅ Unblock</button></div>
-  <div class="card"><h3>👨‍🏫 Teacher বানাও</h3><input id="teacherGmail" placeholder="Teacher এর Gmail"><button onclick="makeTeacher()">Teacher বানাও</button></div>
-  <div class="card"><h3>🚩 রিপোর্ট</h3><div id="reportList"><p>কেউ রিপোর্ট করে নাই।</p></div><button onclick="clearReport()">রিপোর্ট মুছে ফেলো</button></div>
-</div>
-
-<!-- Classes -->
-<div id="tab-classes" class="tab" style="display:none">
-  <div class="card"><h3>📚 ক্লাসের কন্ট্রোল - 100 Classes</h3><input id="newClass" placeholder="নতুন ক্লাসের নাম"><button onclick="addClass()">নতুন ক্লাস যোগ করো</button><div id="classList"></div></div>
-  <div class="card"><h3>💬 Messenger কন্ট্রোল</h3><div id="chatAdminList"></div><button onclick="deleteBadMsg()">খারাপ মেসেজ Delete করো</button><button onclick="warnUser()">⚠️ Warning দাও</button></div>
-</div>
-
-<!-- Missions -->
-<div id="tab-missions" class="tab" style="display:none">
-  <div class="card"><h3>🎯 মিশনের কন্ট্রোল</h3><input id="newMission" placeholder="নতুন মিশন লিখুন"><button onclick="addMission()">মিশন যোগ করো</button><div id="missionList"></div></div>
-  <div class="card"><h3>🆘 Help Center</h3><div id="helpAdminList"></div><button onclick="clearFakeHelp()">ভুয়া সাহায্য Delete করো</button></div>
-  <div class="card"><h3>🏆 সার্টিফিকেট</h3><input id="certName" placeholder="কার কোড নাম?"><button onclick="giveCert()">সার্টিফিকেট দাও</button><p id="certAdminMsg"></p></div>
-</div>
-
-<!-- AdSense -->
-<div id="tab-money" class="tab" style="display:none">
-  <div class="card gold-card"><h3>💰 Google AdSense</h3><p>AdSense: <b id="adsStatus">OFF</b> | আজকের ইনকাম: <b>0 ৳</b></p><button onclick="toggleAds()">AdSense চালু / বন্ধ করো</button><div id="adsBox" style="display:none"><p>Advertisement - এখানে বিজ্ঞাপন দেখাবে</p></div><p class="small">ডোমেইন + Google অনুমতি লাগবে, তারপর টাকা আসবে।</p></div>
-</div>
-
-<!-- Extra - আমি নিজের দিক থেকে দিলাম ওস্তাদ -->
-<div id="tab-extra" class="tab" style="display:none">
-  <div class="card"><h3>⚙️ অতিরিক্ত সেটিংস - নতুন</h3>
-    <p>🔧 Maintenance Mode: <b id="maintStatus">OFF - সাইট চালু</b> <button onclick="toggleMaintenance()">সাইট বন্ধ / চালু করো</button><br><small>চালু করলে ছাত্ররা ঢুকতে পারবে না, লেখা আসবে "সাইটে কাজ চলছে"</small></p>
-    <p>🌙 Admin Theme: <button onclick="toggleAdminTheme()">Dark / Light বদলাও</button></p>
-    <p>🎨 সাইটের রং: <input id="siteColor" type="color" value="#00ff88"> <button onclick="changeColor()">রং বদলাও</button></p>
-    <p>🔔 Admin Notification: <b id="adminNotiStatus">ON</b> <button onclick="toggleAdminNoti()">ON / OFF</button><br><small>কেউ সাহায্য চাইলে, কেউ রিপোর্ট করলে আপনাকে সাথে সাথে জানাবে</small></p>
-    <p>🚫 Auto Block: <b id="autoBlockStatus">ON</b> <button onclick="toggleAutoBlock()">ON / OFF</button><br><small>কেউ ৩ বার গালি দিলে অটো Block হয়ে যাবে, আপনাকে কিছু করতে হবে না</small></p>
-    <p>📊 Weekly Report: <button onclick="weeklyReport()">এই সপ্তাহের রিপোর্ট দেখো</button></p>
-    <p>🧹 Cache Clear: <button onclick="clearCache()">সাইট ফাস্ট করো</button></p>
-    <p>🚪 <button onclick="adminLogout()" style="background:red;color:white">Logout</button></p>
-  </div>
-</div>
-
-</main>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDZRVTP777yf3TgXisrv1jR5Cn1owr1DJs",
+  authDomain: "signalcraft-codelab.firebaseapp.com",
+  projectId: "signalcraft-codelab",
+  storageBucket: "signalcraft-codelab.firebasestorage.app",
+  messagingSenderId: "167015094425",
+  appId: "1:167015094425:web:1edde91b7591ab7dcdc008",
+  measurementId: "G-53REJYBRZK"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+</script>
 <script src="admin.js"></script>
-<script src="adsense.js"></script>
-</body></html>
+</body>
+</html>
