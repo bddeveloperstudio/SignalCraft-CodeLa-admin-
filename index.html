@@ -3,39 +3,62 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Panel - JS SignalCraft</title>
+<title>Admin - JS SignalCraft - Hack Tools Store + LAB</title>
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
 <header>
-  <h1>🛡️ JS SignalCraft - ADMIN PANEL</h1>
-  <p id="adminEmail">Loading...</p>
-  <button onclick="goHome()">🏠 Website e Jao</button>
-  <button class="danger" onclick="adminLogout()">Logout</button>
+  <h1>🛡️ Admin Panel - JS SignalCraft</h1>
+  <p>Admin: jszakir21@gmail.com - Sudhu Tumi</p>
+  <p>🧪 LAB - Class + Mission | 🛒 Hack Tools Store - 60 ta Book</p>
+  <button onclick="window.location.href='index.html'">Back to Website</button>
+  <button onclick="doAdminLogout()">Logout</button>
+  <p id="adminInfo"></p>
 </header>
-<div id="adminLoginBox" style="display:none">
-  <div class="card"><h2>🔐 Admin Login</h2><input id="adminLoginEmail" placeholder="Admin Gmail"><input id="adminLoginPass" type="password" placeholder="Admin Password"><button onclick="adminLogin()">Login</button><p id="adminLoginResult"></p></div>
-</div>
-<div id="adminMain" style="display:none">
-  <div class="card"><h2>📊 Dashboard</h2><div class="stats"><div class="stat"><h3 id="statUsers">0</h3><p>Total Users</p></div><div class="stat"><h3 id="statPending">0</h3><p>Pending</p></div><div class="stat"><h3 id="statApproved">0</h3><p>Approved</p></div><div class="stat"><h3 id="statBanned">0</h3><p>Banned</p></div></div><p>Bank: <span id="statBank">OFF</span> | bKash: <span id="statBkash">ON</span> | Nagad: <span id="statNagad">ON</span></p></div>
-  <div class="tabs"><button onclick="showAdminTab('payments')">💰 Payments</button><button onclick="showAdminTab('paymentSettings')">🏦 Payment Settings</button><button onclick="showAdminTab('books')">📚 Books</button><button onclick="showAdminTab('users')">👥 Users</button><button onclick="showAdminTab('security')">🚨 Security</button></div>
-  <div id="tab-payments" class="card"><h2>💰 Payment Requests</h2><select id="filterPayment"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All</option></select><button onclick="loadPayments()">Reload</button><div id="paymentList"></div></div>
-  <div id="tab-paymentSettings" class="card" style="display:none">
-    <h2>🏦 Payment Settings - Sob Ekhane</h2>
-    <div class="subCard" style="border-color:#e2136e"><h3>📱 bKash</h3><label>bKash ON / OFF</label><select id="setBkashEnabled"><option value="true">ON</option><option value="false">OFF</option></select><label>bKash Account Name</label><input id="setBkashName" placeholder="ZAKIR HUSSAIN"><label>bKash Number</label><input id="setBkashNumber" placeholder="01XXXXXXXXX"></div>
-    <div class="subCard" style="border-color:#f6921e"><h3>📱 Nagad</h3><label>Nagad ON / OFF</label><select id="setNagadEnabled"><option value="true">ON</option><option value="false">OFF</option></select><label>Nagad Account Name</label><input id="setNagadName" placeholder="ZAKIR HUSSAIN"><label>Nagad Number</label><input id="setNagadNumber" placeholder="01XXXXXXXXX"></div>
-    <div class="subCard" style="border-color:#00ccff"><h3>🏦 Bank - BD + Bideshi</h3><label>Bank ON / OFF</label><select id="setBankEnabled"><option value="false">🔴 OFF</option><option value="true">🟢 ON</option></select><label>Ke ke parbe?</label><select id="setBankWho"><option value="both">BD + Bideshi</option><option value="foreign">Sudhu Bideshi</option><option value="bd">Sudhu BD</option></select><label>Bank Name *</label><input id="setBankName" placeholder="Islami Bank Bangladesh PLC"><label>Account Holder Name *</label><input id="setBankAccName" placeholder="ZAKIR HUSSAIN"><label>Account Number *</label><input id="setBankAccNum" placeholder="Bank Account Number"><label>Branch Name *</label><input id="setBankBranch" placeholder="Rangpur Branch"><label>Branch Address</label><input id="setBankBranchAddr" placeholder="Rangpur, Bangladesh"><label>SWIFT / BIC *</label><input id="setSwift" placeholder="IBBLBDDH"><label>IBAN</label><input id="setIban" placeholder="IBAN"><label>Routing Number</label><input id="setRouting" placeholder="Routing"><label>Bank Country</label><select id="setBankCountry"><option value="Bangladesh">Bangladesh</option><option value="Other">Other</option></select><label>Currency</label><select id="setBankCurrency"><option value="BDT + USD">BDT + USD</option><option value="BDT">BDT</option><option value="USD">USD</option></select><label>Note</label><input id="setBankNote" placeholder="Book er nam + Gmail likhe pathao"></div>
-    <button onclick="saveAllPaymentSettings()">💾 SOB SAVE KORO</button><button onclick="saveBankAndOnQuick()">🟢 Bank Save + ON</button><button class="danger" onclick="turnBankOffQuick()">🔴 Bank OFF</button><p id="saveResult"></p><div class="subCard"><h4>👀 Student ra ki dekhbe?</h4><p id="previewBank">Bank OFF ache.</p></div>
+
+<div class="admin-grid">
+  <div class="card">
+    <h2>🛒 Hack Tools Store - Payment Requests</h2>
+    <p>Je kinbe, tar ID + Link ekhane asbe. Tumi link e click kore tar account theke book Unlock korba.</p>
+    <button onclick="loadPayments()">🔄 Refresh - Notun Request Dekho</button>
+    <div id="paymentList"></div>
   </div>
-  <div id="tab-books" class="card" style="display:none"><h2>📚 Books</h2><div id="bookList"></div></div>
-  <div id="tab-users" class="card" style="display:none"><h2>👥 Users</h2><input id="searchUser" placeholder="Search Gmail..." oninput="loadUsers()"><div id="userList"></div></div>
-  <div id="tab-security" class="card" style="display:none"><h2>🚨 Security Logs</h2><div id="logList"></div><button class="danger" onclick="emergencyLock()">🚨 EMERGENCY LOCK</button></div>
+
+  <div class="card">
+    <h2>👥 Users - Sobai</h2>
+    <p>Search kore user er ID diye tar book Unlock korte parba.</p>
+    <input id="searchUser" placeholder="Search - Gmail / Name / User ID" oninput="loadUsers()">
+    <div id="userList"></div>
+  </div>
+
+  <div class="card">
+    <h2>🏦 Bank / bKash / Nagad - ON / OFF</h2>
+    <p>Bank OFF thakle keu Bank e taka pathaite parbe na.</p>
+    <label>bKash ON <input type="checkbox" id="bkashOn" checked></label>
+    <input id="bkashNum" placeholder="bKash Number - 01984553435">
+    <label>Nagad ON <input type="checkbox" id="nagadOn" checked></label>
+    <input id="nagadNum" placeholder="Nagad Number - 01918196139">
+    <label>Bank ON <input type="checkbox" id="bankOn"></label>
+    <input id="bankName" placeholder="Bank Name">
+    <input id="bankAccName" placeholder="Account Name">
+    <input id="bankAcc" placeholder="Account Number">
+    <input id="bankBranch" placeholder="Branch">
+    <input id="swift" placeholder="SWIFT Code - Bideshi der jonno">
+    <button onclick="saveSettings()">Save Settings</button>
+    <p id="settingResult"></p>
+  </div>
+
+  <div class="card">
+    <h2>🧪 LAB - Class + Mission</h2>
+    <p>LAB e notun Class / Mission jog korte chaile ekhan theke korba.</p>
+    <div id="labAdminArea"><p>LAB - Classes + Mission - classes.js / mission.js theke ase.</p></div>
+  </div>
 </div>
+
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 <script>
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
   apiKey: "AIzaSyDZRVTP777yf3TgXisrv1jR5Cn1owr1DJs",
   authDomain: "signalcraft-codelab.firebaseapp.com",
