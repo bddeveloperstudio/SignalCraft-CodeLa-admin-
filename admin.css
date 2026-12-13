@@ -1,0 +1,18 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#050810;color:#fff;padding:0;min-height:100vh}
+.bg-glow{position:fixed;inset:0;background:radial-gradient(600px at 20% 0%, #00ff8822, transparent),radial-gradient(600px at 90% 20%, #ff444422, transparent);pointer-events:none}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#0b1220;border-bottom:1px solid #222;position:sticky;top:0;z-index:10}
+.logo{font-weight:900;font-size:18px}.logo span{color:#00ff88}.logo small{background:red;padding:2px 8px;border-radius:20px;font-size:11px;margin-left:6px}
+.top-right{font-size:13px}.dot{display:inline-block;width:9px;height:9px;background:#00ff88;border-radius:50%}
+.login-card{max-width:420px;margin:50px auto;background:#0e1628;padding:28px;border-radius:20px;border:1px solid #222;text-align:center;box-shadow:0 20px 60px #0008}
+.shield{font-size:60px}.login-card input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#111;color:#fff;margin:10px 0}
+.btn-main,.card button,.welcome button{background:linear-gradient(90deg,#00ff88,#00ccff);color:#000;border:none;padding:11px 16px;border-radius:10px;font-weight:900;cursor:pointer;margin:4px}
+.welcome{padding:20px;text-align:center}.welcome h2{margin:0}.quick{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.stat{background:#0e1628;border:1px solid #222;border-radius:16px;padding:16px;text-align:center}
+.stat span{font-size:28px}.stat h3{margin:6px 0;font-size:26px}.stat.green{border-color:#00ff8855}.stat.orange{border-color:#ffaa0055}.stat.gold{border-color:#ffd70055}
+.card{background:#0e1628;border:1px solid #222;border-radius:16px;padding:16px;margin:16px}.card h3{margin-top:0}
+.card input{padding:11px;border-radius:10px;border:1px solid #333;background:#111;color:#fff;width:70%;margin:4px}
+.gold-card{border-color:#ffd70066;background:linear-gradient(180deg,#1a1500,#0e1628)}
+.hint,.small{font-size:12px;color:#aaa}
+@media(min-width:700px){.stats{grid-template-columns:1fr 1fr 1fr 1fr;max-width:900px;margin:auto}}
